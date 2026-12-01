@@ -213,7 +213,6 @@ new GestureRecognizer(
     );
     raycaster.setFromCamera(ndc, camera);
     const dir = raycaster.ray.direction.clone().normalize();
-    clock.trigger(); // slow motion a cada poder solto
 
     if (shape === 'line') {
       const dashVec = dir.clone().setY(0).normalize().multiplyScalar(3.5);
@@ -224,8 +223,15 @@ new GestureRecognizer(
     spellManager.cast(shape, origin, dir);
   },
   {
-    onStart: () => { isCharging = true; },
-    onEnd: () => { isCharging = false; },
+    onStart: () => {
+      if (!gameStarted || gameOver) return;
+      isCharging = true;
+      clock.start();
+    },
+    onEnd: () => {
+      isCharging = false;
+      clock.stop();
+    },
   }
 );
 
@@ -416,6 +422,8 @@ function startGame() {
 
 function endGame(victory) {
   gameOver = true;
+  isCharging = false;
+  clock.stop();
   updateHealthBar();
   endTitle.textContent = victory
     ? 'Vitória! Você repeliu os Dementadores!'
@@ -437,6 +445,8 @@ function restartGame() {
   score = 0;
   currentWave = 1;
   gameOver = false;
+  isCharging = false;
+  clock.stop();
   conjurerStand.position.set(0, 1.55, 0.6);
   endScreen.style.display = 'none';
   spawnWave(currentWave);
@@ -455,11 +465,12 @@ function animate() {
     return;
   }
 
-  // Dinamica de Carga Magica ao segurar Espaco
+  // Dinamica de Carga Magica ao segurar Espaco ou desenhar (em tempo real)
+  const realDelta = clock.getRealDelta();
   if (isCharging) {
-    magicCharge = Math.min(magicCharge + delta * 1.5, 1.0);
+    magicCharge = Math.min(magicCharge + realDelta * 1.5, 1.0);
   } else {
-    magicCharge = Math.max(magicCharge - delta * 2.0, 0.0);
+    magicCharge = Math.max(magicCharge - realDelta * 2.0, 0.0);
   }
   conjurer.setMagicCharge(magicCharge);
 
