@@ -66,12 +66,67 @@
       cursor: pointer;
     }
     #restart-btn:hover { background: #3b6ea5; }
+
+    /* Barra de vida do Conjurador */
+    #health {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      width: min(360px, 80vw);
+      pointer-events: none;
+      z-index: 5;
+    }
+    #health .rotulo {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9fd0ff;
+      margin-bottom: 4px;
+      text-shadow: 0 1px 2px #000;
+    }
+    #health .trilho {
+      position: relative;
+      height: 16px;
+      background: rgba(10, 12, 20, 0.85);
+      border: 1px solid rgba(140, 180, 255, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.6);
+    }
+    #health .preenchimento,
+    #health .rastro {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 100%;
+      border-radius: 8px;
+    }
+    /* rastro claro que "escorre" atras da vida ao levar dano */
+    #health .rastro {
+      background: rgba(255, 255, 255, 0.55);
+      transition: width 0.6s ease-out 0.25s;
+    }
+    #health .preenchimento {
+      background: linear-gradient(180deg, #8fe3ff, #3a8fd9);
+      box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.35);
+      transition: width 0.15s ease-out, background 0.3s;
+    }
+    #health.media .preenchimento { background: linear-gradient(180deg, #ffe08a, #d99a2b); }
+    #health.baixa .preenchimento { background: linear-gradient(180deg, #ff8a8a, #c53030); }
+    #health.baixa .trilho { animation: pulso-vida 0.9s ease-in-out infinite; }
+    #health.dano .trilho { border-color: #ff6b6b; }
+    @keyframes pulso-vida {
+      0%, 100% { box-shadow: 0 0 6px rgba(197, 48, 48, 0.4); }
+      50% { box-shadow: 0 0 16px rgba(255, 80, 80, 0.9); }
+    }
   </style>
 </head>
 <body>
   <div id="hud">
     <h1>Patronus: The Dementor's Breach</h1>
-    <p>Vida: <strong id="vida-atual">100</strong>% &nbsp;|&nbsp; Pontos: <strong id="pontos-atual">0</strong> &nbsp;|&nbsp; Onda: <strong id="onda-atual">1</strong></p>
+    <p>Pontos: <strong id="pontos-atual">0</strong> &nbsp;|&nbsp; Onda: <strong id="onda-atual">1</strong></p>
     <p>Câmera: <strong id="camera-atual">livre</strong></p>
     <p><kbd>1</kbd> 1ª pessoa &nbsp; <kbd>2</kbd> 3ª pessoa &nbsp; <kbd>3</kbd> zenital</p>
     <p><kbd>0</kbd> câmera livre</p>
@@ -83,6 +138,14 @@
     <p><kbd>C</kbd> liga/desliga o candelabro</p>
     <p>Tochas: <kbd>5</kbd> norte <kbd>6</kbd> sul <kbd>7</kbd> oeste <kbd>8</kbd> leste</p>
     <p class="nota">Arraste com o mouse para orbitar e use a roda para aproximar.</p>
+  </div>
+
+  <div id="health">
+    <div class="rotulo"><span>Vida</span><span><strong id="vida-atual">100</strong> / 100</span></div>
+    <div class="trilho">
+      <div class="rastro" id="vida-rastro"></div>
+      <div class="preenchimento" id="vida-barra"></div>
+    </div>
   </div>
 
   <div id="end-screen">
