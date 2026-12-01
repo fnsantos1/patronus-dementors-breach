@@ -214,7 +214,7 @@ new GestureRecognizer(
     raycaster.setFromCamera(ndc, camera);
     const dir = raycaster.ray.direction.clone().normalize();
 
-    if (shape === 'line') {
+    if (shape === 'triangle') {
       const dashVec = dir.clone().setY(0).normalize().multiplyScalar(3.5);
       moveConjurer(dashVec);
       return;
@@ -488,6 +488,9 @@ function animate() {
   // Atualizacao dos sistemas de particulas, magias e personagens
   conjurer.update(delta, isMoving);
   spellManager.update(delta);
+  if (spellManager.shieldTimer > 0) {
+    playerHealth = Math.min(MAX_HEALTH, playerHealth + 4 * delta);
+  }
   patronus.update(delta, camera);
   const elapsedTime = clock.getElapsedTime();
   const dementorSpeed = 1.0 + currentWave * 0.15;

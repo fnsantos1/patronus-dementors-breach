@@ -30,7 +30,7 @@ export class SpellManager {
   cast(shape, origin, direction) {
     if (shape === 'circle') {
       this.castPatronusWave(origin, direction);
-    } else if (shape === 'triangle') {
+    } else if (shape === 'line') {
       this.castBeam(origin, direction);
     } else if (shape === 'square') {
       this.castShield();
@@ -57,8 +57,9 @@ export class SpellManager {
 
     this.projectiles.push({
       mesh: group,
-      velocity: direction.clone().normalize().multiplyScalar(11),
-      life: 1.6,
+      velocity: direction.clone().normalize().multiplyScalar(8.5),
+      speed: 8.5,
+      life: 3.0,
     });
   }
 
@@ -123,10 +124,28 @@ export class SpellManager {
       }
     }
 
-    // Atualiza projeteis do Patrono
+    // Atualiza projeteis do Patrono (teleguiados no dementador mais proximo)
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i];
       p.life -= delta;
+
+      let closest = null;
+      let closestDist = Infinity;
+      for (const dementor of this.dementors) {
+        const d = p.mesh.position.distanceTo(dementor.group.position);
+        if (d < closestDist) {
+          closestDist = d;
+          closest = dementor;
+        }
+      }
+      if (closest) {
+        const targetPos = closest.group.position.clone().add(new THREE.Vector3(0, 0.8, 0));
+        const desiredDir = targetPos.sub(p.mesh.position).normalize();
+        const currentDir = p.velocity.clone().normalize();
+        currentDir.lerp(desiredDir, Math.min(1, delta * 5.0)).normalize();
+        p.velocity.copy(currentDir.multiplyScalar(p.speed));
+      }
+
       p.mesh.position.addScaledVector(p.velocity, delta);
 
       let hit = false;
@@ -135,7 +154,7 @@ export class SpellManager {
         if (p.mesh.position.distanceTo(dementor.group.position) < 1.5) {
           const pushDir = p.velocity.clone().setY(0).normalize();
           dementor.group.position.addScaledVector(pushDir, 2.5);
-          this.damageDementor(j, 2);
+          this.damageDementor(j, 1);
           hit = true;
           break;
         }
