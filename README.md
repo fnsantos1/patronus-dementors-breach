@@ -34,6 +34,7 @@ Depois abra <http://localhost:8000>.
 
 | Tecla / Ação | Descrição |
 |---|---|
+| `Enter` / botão **Iniciar partida** | começar a partida (na tela inicial) |
 | `W` `A` `S` `D` | movimentar o Conjurador |
 | `Botão Direito` (arrastar) | desenhar magia (`○` Patrono, `△` Feixe, `□` Escudo, `―` Dash) |
 | `Espaço` | carregar aura da varinha |

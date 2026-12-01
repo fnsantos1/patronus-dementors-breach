@@ -42,6 +42,62 @@
     #hud p + p { margin-top: 4px; }
     #hud .nota { margin-top: 10px; color: #7c8798; font-size: 12px; }
 
+    /* Tela inicial: a partida so comeca quando o jogador clica em Iniciar */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(ellipse at center, rgba(20, 30, 60, 0.75), rgba(3, 4, 10, 0.94));
+    }
+    #start-screen.oculta { display: none; }
+    #start-screen h2 {
+      font-size: clamp(28px, 5vw, 44px);
+      color: #cfe8ff;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 18px rgba(120, 190, 255, 0.7);
+    }
+    #start-screen .subtitulo { font-size: 15px; color: #9fb4cc; max-width: 520px; }
+    #start-screen .dicas {
+      font-size: 13px;
+      line-height: 1.8;
+      color: #b7c6d8;
+      background: rgba(10, 12, 20, 0.6);
+      border: 1px solid rgba(140, 180, 255, 0.2);
+      border-radius: 8px;
+      padding: 10px 18px;
+    }
+    #start-screen kbd {
+      background: rgba(140, 180, 255, 0.15);
+      border: 1px solid rgba(140, 180, 255, 0.3);
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 12px;
+    }
+    #start-btn {
+      margin-top: 6px;
+      padding: 14px 36px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: #fff;
+      background: linear-gradient(180deg, #3b7bd1, #24518f);
+      border: 1px solid #8fc8ff;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(100, 170, 255, 0.45);
+      transition: transform 0.12s, box-shadow 0.2s;
+    }
+    #start-btn:hover { transform: translateY(-1px); box-shadow: 0 0 32px rgba(120, 190, 255, 0.75); }
+    #start-screen .atalho { font-size: 12px; color: #7c8798; }
+
     #end-screen {
       display: none;
       position: fixed;
@@ -152,6 +208,17 @@
     <h2 id="end-title">Fim de Jogo</h2>
     <p id="end-score">Pontuação final: 0</p>
     <button id="restart-btn">Reiniciar (R)</button>
+  </div>
+
+  <div id="start-screen">
+    <h2>Patronus: The Dementor's Breach</h2>
+    <p class="subtitulo">Defenda a câmara mágica e repila 3 ondas de Dementadores conjurando feitiços com a varinha.</p>
+    <div class="dicas">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover &nbsp;·&nbsp; botão esquerdo arrastado: olhar</div>
+      <div>Botão direito: desenhe ○ Patrono · △ Feixe · □ Escudo · ― Dash</div>
+    </div>
+    <button id="start-btn" type="button">Iniciar partida</button>
+    <p class="atalho">ou pressione <kbd>Enter</kbd></p>
   </div>
 
   <!-- O importmap deixa os modulos escreverem `import ... from 'three'`

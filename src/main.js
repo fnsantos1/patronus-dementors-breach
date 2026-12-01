@@ -86,6 +86,7 @@ const MAX_WAVES = 3;
 let currentWave = 1;
 let playerHealth = 100;
 let score = 0;
+let gameStarted = false; // so vira true ao clicar em "Iniciar partida"
 let gameOver = false;
 
 const SHIELD_BLOCK = 18;
@@ -165,7 +166,7 @@ function spawnWave(wave) {
   }
 }
 
-spawnWave(currentWave);
+// A primeira onda so nasce em startGame(), quando o jogador inicia a partida.
 
 // O Patrono (Modo Inspecao: visivel para avaliacao estrutural)
 const patronus = new Patronus(particleTexture);
@@ -204,7 +205,7 @@ const spellManager = new SpellManager(scene, conjurerStand, dementors, () => {
 const raycaster = new THREE.Raycaster();
 new GestureRecognizer(
   (shape, center) => {
-    if (gameOver) return;
+    if (!gameStarted || gameOver) return;
     const ndc = new THREE.Vector2(
       (center.x / window.innerWidth) * 2 - 1,
       -(center.y / window.innerHeight) * 2 + 1
@@ -335,6 +336,9 @@ window.addEventListener('keydown', (event) => {
   if (lightSwitches[event.code] && !event.repeat) toggleLight(lightSwitches[event.code]);
   if (event.code === 'KeyG') helpers.visible = !helpers.visible;
 
+  if (event.code === 'Enter' && !gameStarted) {
+    startGame();
+  }
   if (event.code === 'KeyR' && gameOver) {
     restartGame();
   }
@@ -398,6 +402,16 @@ const endTitle = document.getElementById('end-title');
 const endScore = document.getElementById('end-score');
 document.getElementById('restart-btn').addEventListener('click', restartGame);
 
+const startScreen = document.getElementById('start-screen');
+document.getElementById('start-btn').addEventListener('click', startGame);
+
+function startGame() {
+  if (gameStarted) return;
+  gameStarted = true;
+  startScreen.classList.add('oculta');
+  spawnWave(currentWave);
+}
+
 function endGame(victory) {
   gameOver = true;
   updateHealthBar();
@@ -430,7 +444,8 @@ const clock = new THREE.Clock();
 
 function animate() {
   const delta = Math.min(clock.getDelta(), 0.1);
-  if (gameOver) {
+  // Antes de iniciar (tela inicial) ou depois do fim: so desenha a cena, sem simular.
+  if (!gameStarted || gameOver) {
     renderer.render(scene, camera);
     requestAnimationFrame(animate);
     return;
