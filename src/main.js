@@ -8,6 +8,7 @@ import { carregarTexturas } from './core/textures.js';
 import { createEtherealSmokeTexture } from './core/particles.js';
 import { GestureRecognizer } from './core/gestures.js';
 import { SpellManager } from './core/spells.js';
+import { SlowMoClock } from './core/slowmo.js';
 import { createRoom, LARGURA, ALTURA } from './scene/room.js';
 import { Conjurer } from './characters/conjurer.js';
 import { Dementor } from './characters/dementor.js';
@@ -176,6 +177,7 @@ new GestureRecognizer(
     );
     raycaster.setFromCamera(ndc, camera);
     const dir = raycaster.ray.direction.clone().normalize();
+    clock.trigger(); // slow motion a cada poder solto
 
     if (shape === 'line') {
       const dashVec = dir.clone().setY(0).normalize().multiplyScalar(3.5);
@@ -390,7 +392,9 @@ function restartGame() {
   spawnWave(currentWave);
 }
 
-const clock = new THREE.Clock();
+// Relogio do jogo com escala de tempo: entra em slow motion ao soltar um poder
+// (ver src/core/slowmo.js). getDelta() ja devolve o tempo de jogo escalado.
+const clock = new SlowMoClock(camera);
 
 function animate() {
   const delta = Math.min(clock.getDelta(), 0.1);
