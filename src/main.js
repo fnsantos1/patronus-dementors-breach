@@ -102,6 +102,41 @@ function applyPlayerDamage(amount) {
   }
 }
 
+// Barra de vida: preenchimento muda de cor por faixa (azul > amarelo > vermelho),
+// pisca a borda ao levar dano e deixa um rastro claro que acompanha com atraso.
+const MAX_HEALTH = 100;
+const healthEl = document.getElementById('health');
+const healthFill = document.getElementById('vida-barra');
+const healthTrail = document.getElementById('vida-rastro');
+const healthText = document.getElementById('vida-atual');
+let shownHealth = MAX_HEALTH;
+let damageFlashTimer = null;
+
+function updateHealthBar() {
+  const value = Math.ceil(playerHealth);
+  if (value === shownHealth) return;
+
+  const pct = `${(value / MAX_HEALTH) * 100}%`;
+  if (value < shownHealth) {
+    healthEl.classList.add('dano');
+    clearTimeout(damageFlashTimer);
+    damageFlashTimer = setTimeout(() => healthEl.classList.remove('dano'), 180);
+  } else {
+    // cura/reinicio: o rastro acompanha na hora, sem animacao
+    healthTrail.style.transition = 'none';
+    healthTrail.style.width = pct;
+    void healthTrail.offsetWidth;
+    healthTrail.style.transition = '';
+  }
+
+  healthFill.style.width = pct;
+  healthTrail.style.width = pct;
+  healthText.textContent = value;
+  healthEl.classList.toggle('media', value <= 60 && value > 30);
+  healthEl.classList.toggle('baixa', value <= 30);
+  shownHealth = value;
+}
+
 function spawnDementorBolt(origin, targetPos) {
   const dir = targetPos.clone().sub(origin).normalize();
   const bolt = new THREE.Mesh(
@@ -365,6 +400,7 @@ document.getElementById('restart-btn').addEventListener('click', restartGame);
 
 function endGame(victory) {
   gameOver = true;
+  updateHealthBar();
   endTitle.textContent = victory
     ? 'Vitória! Você repeliu os Dementadores!'
     : 'Derrota — Os Dementadores venceram';
@@ -381,7 +417,7 @@ function restartGame() {
     scene.remove(b.mesh);
   }
   dementorProjectiles.length = 0;
-  playerHealth = 100;
+  playerHealth = MAX_HEALTH;
   score = 0;
   currentWave = 1;
   gameOver = false;
@@ -501,7 +537,7 @@ function animate() {
     }
   }
 
-  document.getElementById('vida-atual').textContent = Math.ceil(playerHealth);
+  updateHealthBar();
   document.getElementById('pontos-atual').textContent = score;
   document.getElementById('onda-atual').textContent = currentWave;
 
