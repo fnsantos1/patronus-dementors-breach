@@ -80,6 +80,33 @@
       padding: 1px 5px;
       font-size: 12px;
     }
+    #start-screen .dificuldade {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    #start-screen .diff-btn {
+      padding: 8px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: #b7c6d8;
+      background: rgba(10, 12, 20, 0.72);
+      border: 1px solid rgba(140, 180, 255, 0.3);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    #start-screen .diff-btn:hover {
+      border-color: #8fc8ff;
+      color: #ffffff;
+    }
+    #start-screen .diff-btn.ativo {
+      color: #ffffff;
+      background: linear-gradient(180deg, #3b7bd1, #24518f);
+      border-color: #8fc8ff;
+      box-shadow: 0 0 14px rgba(100, 170, 255, 0.45);
+    }
     #start-btn {
       margin-top: 6px;
       padding: 14px 36px;
@@ -182,7 +209,7 @@
 <body>
   <div id="hud">
     <h1>Patronus: The Dementor's Breach</h1>
-    <p>Pontos: <strong id="pontos-atual">0</strong> &nbsp;|&nbsp; Onda: <strong id="onda-atual">1</strong></p>
+    <p>Pontos: <strong id="pontos-atual">0</strong> &nbsp;|&nbsp; Onda: <strong id="onda-atual">1</strong> &nbsp;|&nbsp; Modo: <strong id="dificuldade-atual">Normal</strong></p>
     <p>Câmera: <strong id="camera-atual">livre</strong></p>
     <p><kbd>1</kbd> 1ª pessoa &nbsp; <kbd>2</kbd> 3ª pessoa &nbsp; <kbd>3</kbd> zenital</p>
     <p><kbd>0</kbd> câmera livre</p>
@@ -216,6 +243,11 @@
     <div class="dicas">
       <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover &nbsp;·&nbsp; botão esquerdo arrastado: olhar</div>
       <div>Botão direito: desenhe ― Feixe · ○ Orbe · □ Escudo · △ Dash</div>
+    </div>
+    <div class="dificuldade" role="group" aria-label="Dificuldade">
+      <button type="button" class="diff-btn" data-difficulty="easy">Fácil</button>
+      <button type="button" class="diff-btn ativo" data-difficulty="normal">Normal</button>
+      <button type="button" class="diff-btn" data-difficulty="hard">Difícil</button>
     </div>
     <button id="start-btn" type="button">Iniciar partida</button>
     <p class="atalho">ou pressione <kbd>Enter</kbd></p>

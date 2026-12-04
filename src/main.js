@@ -96,6 +96,13 @@ const RANGED_DAMAGE = 10;
 const MELEE_RANGE = 2.2;
 const dementorProjectiles = [];
 
+const DIFFICULTIES = {
+  easy: { label: 'Fácil', speedMult: 0.8, cooldownMult: 2.0 },
+  normal: { label: 'Normal', speedMult: 1.0, cooldownMult: 1.0 },
+  hard: { label: 'Difícil', speedMult: 1.25, cooldownMult: 0.7 },
+};
+let currentDifficulty = 'normal';
+
 function applyPlayerDamage(amount) {
   const blocked = spellManager.shieldTimer > 0 ? SHIELD_BLOCK : 0;
   const finalDamage = Math.max(0, amount - blocked);
@@ -147,10 +154,12 @@ function spawnDementorBolt(origin, targetPos) {
   );
   bolt.position.copy(origin);
   scene.add(bolt);
-  dementorProjectiles.push({ mesh: bolt, velocity: dir.multiplyScalar(7.5), life: 2.5 });
+  const diff = DIFFICULTIES[currentDifficulty];
+  dementorProjectiles.push({ mesh: bolt, velocity: dir.multiplyScalar(7.5 * diff.speedMult), life: 2.5 });
 }
 
 function spawnWave(wave) {
+  const diff = DIFFICULTIES[currentDifficulty];
   const count = 2 + wave;
   const radius = LARGURA / 2 - 2.0;
   const aiTypes = ['chaser', 'keeper', 'flanker'];
@@ -159,7 +168,7 @@ function spawnWave(wave) {
     const dementor = new Dementor(texturas, i * 1.7);
     dementor.hp = 2;
     dementor.aiType = aiTypes[i % aiTypes.length];
-    dementor.attackCooldown = 1.2 + i * 0.4;
+    dementor.attackCooldown = (1.2 + i * 0.4) * diff.cooldownMult;
     dementor.setPosition(Math.cos(angle) * radius, 0.35, Math.sin(angle) * radius);
     dementor.lookAtPoint(conjurerStand.position);
     scene.add(dementor.group);
@@ -413,6 +422,18 @@ document.getElementById('restart-btn').addEventListener('click', restartGame);
 const startScreen = document.getElementById('start-screen');
 document.getElementById('start-btn').addEventListener('click', startGame);
 
+const diffLabel = document.getElementById('dificuldade-atual');
+const diffButtons = document.querySelectorAll('.diff-btn');
+diffButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const selected = btn.dataset.difficulty;
+    if (!DIFFICULTIES[selected]) return;
+    currentDifficulty = selected;
+    diffButtons.forEach((b) => b.classList.toggle('ativo', b === btn));
+    if (diffLabel) diffLabel.textContent = DIFFICULTIES[currentDifficulty].label;
+  });
+});
+
 function startGame() {
   if (gameStarted) return;
   gameStarted = true;
@@ -493,7 +514,8 @@ function animate() {
   }
   patronus.update(delta, camera);
   const elapsedTime = clock.getElapsedTime();
-  const dementorSpeed = 1.0 + currentWave * 0.15;
+  const diff = DIFFICULTIES[currentDifficulty];
+  const dementorSpeed = (1.0 + currentWave * 0.15) * diff.speedMult;
   for (const dementor of dementors) {
     const toPlayer = new THREE.Vector3(
       conjurerStand.position.x - dementor.group.position.x,
@@ -526,11 +548,11 @@ function animate() {
     if (dementor.attackCooldown <= 0) {
       if (dist <= MELEE_RANGE) {
         applyPlayerDamage(MELEE_DAMAGE);
-        dementor.attackCooldown = 2.0;
+        dementor.attackCooldown = 2.0 * diff.cooldownMult;
       } else if (dist < 16) {
         const boltOrigin = dementor.group.position.clone().add(new THREE.Vector3(0, 0.8, 0));
         spawnDementorBolt(boltOrigin, conjurerStand.position);
-        dementor.attackCooldown = 2.6;
+        dementor.attackCooldown = 2.6 * diff.cooldownMult;
       }
     }
 
